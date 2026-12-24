@@ -107,9 +107,11 @@ add_custom_command(
         --enable-decoder=aac
         --enable-demuxer=mpegts
         --enable-demuxer=concat
-        --enable-muxer=mp4
+        --enable-demuxer=mov,matroska,mp3,ogg
+        --enable-muxer=mp4,webm,mp3,ogg
         --enable-parser=h264
         --enable-parser=aac
+        --enable-parser=vp8,vp9,av1,opus,vorbis,mpegaudio
         --enable-protocol=file
         --enable-protocol=concat
         --enable-bsf=aac_adtstoasc
