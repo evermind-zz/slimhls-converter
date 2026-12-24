@@ -1,0 +1,52 @@
+name: Testbuild
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'testbuild-*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-31 build-tools;33.0.1 ndk;25.2.9519653'
+
+      - name: Limit to arm64-v8a for testbuild
+        run: >-
+          sed -i
+          "s/abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'/abiFilters 'arm64-v8a'/"
+          slimhls-converter/build.gradle
+
+      - name: Build release AAR
+        run: ./gradlew :slimhls-converter:assembleRelease
+
+      - name: Stage artifacts and inspect binary
+        run: |
+          mkdir -p test-artifacts
+          cp slimhls-converter/build/outputs/aar/*.aar test-artifacts/
+          rm -rf /tmp/aarx && mkdir -p /tmp/aarx
+          unzip -q test-artifacts/*.aar -d /tmp/aarx
+          cp /tmp/aarx/jni/arm64-v8a/libffmpeg.so test-artifacts/
+          ls -lh test-artifacts/
+          file test-artifacts/libffmpeg.so
+          "$ANDROID_SDK_ROOT/ndk/25.2.9519653/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h test-artifacts/libffmpeg.so | head -14
+
+      - name: Commit artifacts back to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-artifacts
+          git commit -m "testbuild artifacts [skip ci]"
+          git push origin HEAD:${GITHUB_REF_NAME}
