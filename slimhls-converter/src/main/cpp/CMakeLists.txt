@@ -114,7 +114,7 @@ add_custom_command(
         --enable-parser=vp8,vp9,av1,opus,vorbis,mpegaudio
         --enable-protocol=file
         --enable-protocol=concat
-        --enable-bsf=aac_adtstoasc
+        --enable-bsf=aac_adtstoasc,h264_mp4toannexb
         --enable-ffmpeg
         --enable-small
         --extra-cflags=-Os\ -fdata-sections\ -ffunction-sections
