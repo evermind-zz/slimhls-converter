@@ -1,3 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
+    <!-- RunFFmpeg execs libffmpeg.so by filesystem path, so consuming
+         apps must extract native libraries at install time. Without
+         this the binary stays inside the APK (extractNativeLibs=false
+         is injected by the manifest merger for minSdk >= 23 when the
+         attribute is absent) and exec fails with ENOENT. -->
+    <application android:extractNativeLibs="true" />
 </manifest>
