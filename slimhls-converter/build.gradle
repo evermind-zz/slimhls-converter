@@ -100,7 +100,6 @@ android {
             // we created a dummy library in CMakeLists.txt to just trigger the autotools build of ffmpeg
             // but we do not want to distribute it
             excludes += ['**/libdummy.so']
-            keepDebugSymbols += ['**/libffmpeg.so']
         }
     }
 }
