@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- RunFFmpeg execs libffmpeg.so by filesystem path, so consuming
          apps must extract native libraries at install time. Without
          this the binary stays inside the APK (extractNativeLibs=false
