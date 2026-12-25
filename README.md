@@ -1,7 +1,9 @@
 # slimhls-converter
 A lightweight Android library for converting HLS (TS) segments to MP4 using
 a minimal FFmpeg binary (~3.7 MB total for four architectures).
-The AAR size is approximately 3 MB.
+The AAR size is approximately 3 MB. The bundled FFmpeg is configured for
+stream-copy remuxing and cutting of MP4, WebM, MP3 and OGG media as well
+(demuxers/muxers for mov/matroska/mp3/ogg and the relevant parsers are enabled).
 
 ## Supported Platforms
 
@@ -27,9 +29,10 @@ public class MainActivity extends AppCompatActivity {
             String[] params = new String[] {
                 "-err_detect",
                 "ignore_err",
-                "-i \"concat:/sdcard/input_hls/segments/seg0.ts|/sdcard/input_hls/segments/seg1.ts|/sdcard/input_hls/segments/seg2.ts|/sdcard/input_hls/segments/seg3.ts|/sdcard/input_hls/segments/seg4.ts\",
-                "-c:v copy",
-                "-c:a copy",
+                "-i",
+                "concat:/sdcard/input_hls/segments/seg0.ts|/sdcard/input_hls/segments/seg1.ts|/sdcard/input_hls/segments/seg2.ts|/sdcard/input_hls/segments/seg3.ts|/sdcard/input_hls/segments/seg4.ts",
+                "-c:v", "copy",
+                "-c:a", "copy",
                 "/sdcard/output.mp4"
             };
             RunFFmpeg runFFmpeg = new RunFFmpeg(this);
@@ -47,6 +50,23 @@ public class MainActivity extends AppCompatActivity {
     }
 }
 ```
+
+## RunBinary API
+
+`RunFFmpeg` is a convenience subclass of `RunBinary` pointed at the bundled
+FFmpeg binary. `RunBinary` can also run any other binary by path
+(`new RunBinary(binaryPath, logPrefix)`).
+
+- `execute(String... args)` / `execute(List<String> args)` runs the binary
+  once and returns its exit code. Each call is independent, so one instance
+  can be reused for sequential executions.
+- `cancel()` destroys the currently running process (callable from another
+  thread); `isCancelled()` reports whether cancellation was requested.
+- `getLastOutput()` returns the last ~1200 characters of process output, for
+  failure reporting.
+- `setInactivityThresholdSeconds(long)` controls the watchdog that kills the
+  process after that many seconds without output (default 30; `0` disables
+  it — useful for long, silent stream-copy jobs at `-loglevel error`).
 
 ### Add as a Dependency
 #### Gradle
@@ -73,6 +93,10 @@ repositories {
 
 The library should also work on Android SDK 19 (KitKat). To use it with SDK 19, ensure
 desugaring is enabled in your app, as some Java 8 time classes are utilized.
+
+FFmpeg binaries are UPX-packed during the build when the vendored UPX binary in
+`tools/upx/` matches the host (UPX 4.2.4, whose stub also runs on pre-memfd kernels
+such as KitKat's); without a usable UPX binary the unpacked binaries are packaged.
 
 ## Setup
 1. Clone the repository.
